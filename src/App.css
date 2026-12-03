@@ -37,7 +37,7 @@
   --line-number: oklch(0.55 0.02 264);
   --scrollbar-thumb: oklch(0.82 0.008 264);
   --scrollbar-thumb-hover: oklch(0.72 0.01 264);
-  --diff-addition-background: oklch(0.72 0.17 152 / 0.34);
+  --diff-addition-background: oklch(0.85 0.08 152 / 0.32);
   --diff-new-file-background: oklch(0.85 0.08 152 / 0.32);
   --diff-deletion-background: oklch(0.7 0.18 22 / 0.34);
   --diff-addition-foreground: oklch(0.45 0.13 152);
@@ -75,7 +75,7 @@
   --line-number: oklch(0.52 0.018 264);
   --scrollbar-thumb: oklch(0.34 0.019 264);
   --scrollbar-thumb-hover: oklch(0.42 0.02 264);
-  --diff-addition-background: oklch(0.34 0.07 152 / .3);
+  --diff-addition-background: oklch(0.45 0.06 152 / .24);
   --diff-new-file-background: oklch(0.45 0.06 152 / .24);
   --diff-deletion-background: oklch(0.34 0.08 22 / .3);
   --diff-addition-foreground: oklch(0.82 0.09 152);
@@ -116,7 +116,7 @@
   --line-number: oklch(0.52 0.018 264);
   --scrollbar-thumb: oklch(0.34 0.019 264);
   --scrollbar-thumb-hover: oklch(0.42 0.02 264);
-  --diff-addition-background: oklch(0.34 0.07 152 / .18);
+  --diff-addition-background: oklch(0.45 0.06 152 / .16);
     --diff-new-file-background: oklch(0.45 0.06 152 / .16);
     --diff-deletion-background: oklch(0.34 0.08 22 / .18);
     --diff-addition-foreground: oklch(0.82 0.09 152);
@@ -2427,9 +2427,9 @@ button:disabled {
 [data-theme="dark"] .diff-line code .shiki-token { color: var(--shiki-dark); }
 /* Changed lines own the diff hue: token colors lean toward the line's
    addition/deletion color so syntax never outshouts the change signal. */
-.diff-line.addition code .shiki-token { color: color-mix(in oklch, var(--shiki-light) 70%, var(--diff-addition-foreground)); }
+.diff-line.addition code .shiki-token { color: var(--shiki-light); }
 .diff-line.deletion code .shiki-token { color: color-mix(in oklch, var(--shiki-light) 70%, var(--diff-deletion-foreground)); }
-[data-theme="dark"] .diff-line.addition code .shiki-token { color: color-mix(in oklch, var(--shiki-dark) 70%, var(--diff-addition-foreground)); }
+[data-theme="dark"] .diff-line.addition code .shiki-token { color: var(--shiki-dark); }
 [data-theme="dark"] .diff-line.deletion code .shiki-token { color: color-mix(in oklch, var(--shiki-dark) 70%, var(--diff-deletion-foreground)); }
 /* In a new file every line is an addition, so there is no change to signal:
    a pale tint marks the file as new and tokens keep their own colors. */
