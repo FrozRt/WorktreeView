@@ -142,14 +142,15 @@ function textSelectionRange(pane: HTMLElement | null): TextSelectionRange | null
 // disabled it returns the raw text so rendering stays byte-identical.
 // Highlighted lines render the diff marker plus token spans instead.
 function diffLineContent(text: string, whitespaceVisible: boolean, tokens?: TokenLine): React.ReactNode {
-  if (tokens && tokens.length > 0) return [text.slice(0, 1), ...tokenLineNodes(tokens, whitespaceVisible)];
-  if (!whitespaceVisible) return text || " ";
-  const { parts } = splitWhitespace(text, true, 0);
-  if (parts.length === 0) return " ";
-  if (parts.length === 1 && parts[0].text !== undefined) return parts[0].text;
-  return parts.map((part, index) => part.glyph !== undefined
+  if (!text) return " ";
+  const prefix = <span key="prefix" className="diff-prefix">{text.slice(0, 1)}</span>;
+  if (tokens && tokens.length > 0) return [prefix, ...tokenLineNodes(tokens, whitespaceVisible)];
+  const rest = text.slice(1);
+  if (!whitespaceVisible) return [prefix, rest];
+  const { parts } = splitWhitespace(rest, true, 1);
+  return [prefix, ...parts.map((part, index) => part.glyph !== undefined
     ? <span key={index} className="whitespace-glyph">{part.glyph}</span>
-    : part.text);
+    : part.text)];
 }
 
 function tokenLineNodes(tokens: TokenLine, whitespaceVisible: boolean): React.ReactNode[] {

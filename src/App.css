@@ -2437,6 +2437,7 @@ button:disabled {
 .hunk-list.new-file .diff-line.addition code { color: var(--foreground); }
 .hunk-list.new-file .diff-line.addition code .shiki-token { color: var(--shiki-light); }
 [data-theme="dark"] .hunk-list.new-file .diff-line.addition code .shiki-token { color: var(--shiki-dark); }
+.diff-prefix { margin-right: 3px; }
 .diff-line code .shiki-token.italic { font-style: italic; }
 .diff-line code .shiki-token.bold { font-weight: 600; }
 .diff-line code .shiki-token.underline { text-decoration: underline; }
