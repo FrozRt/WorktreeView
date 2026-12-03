@@ -15,14 +15,14 @@ export type ChangedFilesView = "tree" | "list" | "details";
 // clamps stored values to the same range, and src/panes.ts caps the
 // display widths against the window.
 export { MAX_PANE_WIDTH, MIN_PANE_WIDTH } from "./panes.ts";
-export type Settings = { theme: Theme; diff_layout: DiffLayout; whitespace_visible: boolean; line_wrap: boolean; syntax_visible: boolean; inline_comments_visible: boolean; files_pane_visible: boolean; comments_pane_visible: boolean; comments_pane_width: number; canvas_pane_width: number; files_pane_width: number; changed_files_view: ChangedFilesView; zoom: number; mcp_enabled: boolean; notifications_enabled: boolean; mcp_listen_address: string; mcp_port: number; activity_seen_id: number; skill_prompt_key: string };
+export type Settings = { theme: Theme; diff_layout: DiffLayout; whitespace_visible: boolean; line_wrap: boolean; syntax_visible: boolean; inline_comments_visible: boolean; files_pane_visible: boolean; comments_pane_visible: boolean; comments_pane_width: number; canvas_pane_width: number; files_pane_width: number; changed_files_view: ChangedFilesView; zoom: number; mcp_enabled: boolean; notifications_enabled: boolean; dock_icon_visible: boolean; tray_icon_visible: boolean; mcp_listen_address: string; mcp_port: number; activity_seen_id: number; skill_prompt_key: string };
 
 // Mirrors the server's identity rows; the secret exists only in the
 // create response and is shown once.
 export type ServerUser = { id: number; name: string; is_admin: boolean; created_at: number };
 export type CreatedServerUser = { user: ServerUser; secret: string };
 
-export const defaultSettings: Settings = { theme: "system", diff_layout: "unified", whitespace_visible: false, line_wrap: false, syntax_visible: true, inline_comments_visible: true, files_pane_visible: true, comments_pane_visible: true, comments_pane_width: 300, canvas_pane_width: 560, files_pane_width: 300, changed_files_view: "tree", zoom: 1, mcp_enabled: true, notifications_enabled: true, mcp_listen_address: "127.0.0.1", mcp_port: 9888, activity_seen_id: 0, skill_prompt_key: "" };
+export const defaultSettings: Settings = { theme: "system", diff_layout: "unified", whitespace_visible: false, line_wrap: false, syntax_visible: true, inline_comments_visible: true, files_pane_visible: true, comments_pane_visible: true, comments_pane_width: 300, canvas_pane_width: 560, files_pane_width: 300, changed_files_view: "tree", zoom: 1, mcp_enabled: true, notifications_enabled: true, dock_icon_visible: true, tray_icon_visible: true, mcp_listen_address: "127.0.0.1", mcp_port: 9888, activity_seen_id: 0, skill_prompt_key: "" };
 
 export function getSettings() { return invoke<Settings>("get_settings"); }
 export function persistSettings(settings: Settings) { return invoke<Settings>("set_settings", { settings }); }
@@ -105,8 +105,10 @@ function formatDate(unixMillis: number) {
   return new Date(unixMillis).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-function SettingSwitch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (next: boolean) => void }) {
-  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`settings-switch${checked ? " on" : ""}`} onClick={() => onChange(!checked)}><span className="settings-switch-knob" /></button>;
+const IS_MAC = navigator.userAgent.includes("Mac");
+
+function SettingSwitch({ checked, label, onChange, disabled = false }: { checked: boolean; label: string; onChange: (next: boolean) => void; disabled?: boolean }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`settings-switch${checked ? " on" : ""}`} disabled={disabled} onClick={() => onChange(!checked)}><span className="settings-switch-knob" /></button>;
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -685,6 +687,17 @@ export function SettingsPage({ settings, saveError, skillTargets, onInstallSkill
             <SettingSwitch checked={settings.line_wrap} label="Line wrap" onChange={(line_wrap) => onChange({ ...settings, line_wrap })} />
           </div>
         </section>
+        {IS_MAC && <section id="settings-app-icons" className="settings-section" aria-labelledby="settings-app-icons-heading">
+          <h2 id="settings-app-icons-heading">App icons</h2>
+          <div className="settings-row">
+            <div className="settings-row-copy"><strong>Dock icon</strong><span>Show the app in the Dock and the app switcher.</span></div>
+            <SettingSwitch checked={settings.dock_icon_visible} disabled={!settings.tray_icon_visible} label="Dock icon" onChange={(dock_icon_visible) => onChange({ ...settings, dock_icon_visible })} />
+          </div>
+          <div className="settings-row">
+            <div className="settings-row-copy"><strong>Menu bar icon</strong><span>Opens the window and quits the app. One of the two icons always stays on.</span></div>
+            <SettingSwitch checked={settings.tray_icon_visible} disabled={!settings.dock_icon_visible} label="Menu bar icon" onChange={(tray_icon_visible) => onChange({ ...settings, tray_icon_visible })} />
+          </div>
+        </section>}
         <section id="settings-notifications" className="settings-section" aria-labelledby="settings-notifications-heading">
           <h2 id="settings-notifications-heading">Notifications</h2>
           <div className="settings-row">

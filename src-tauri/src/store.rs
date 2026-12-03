@@ -118,6 +118,10 @@ pub struct Settings {
     // Master gate for arrival notifications: the webview's arrival handler
     // suppresses both the cue and OS toasts while it is off.
     pub notifications_enabled: bool,
+    // macOS only. The save keeps the menu bar icon on whenever the Dock icon
+    // is off, so the hidden window always has a way back.
+    pub dock_icon_visible: bool,
+    pub tray_icon_visible: bool,
     pub mcp_listen_address: String,
     pub mcp_port: u16,
     // The user's Activity seen cursor (an events.id). Deliberately absent
@@ -166,6 +170,8 @@ impl Default for Settings {
             zoom: 1.0,
             mcp_enabled: true,
             notifications_enabled: true,
+            dock_icon_visible: true,
+            tray_icon_visible: true,
             mcp_listen_address: "127.0.0.1".into(),
             mcp_port: 9888,
             activity_seen_id: 0,
@@ -579,6 +585,16 @@ pub(crate) async fn get_settings_in_pool(pool: &SqlitePool) -> Result<Settings, 
                     settings.notifications_enabled = flag;
                 }
             }
+            "dock_icon_visible" => {
+                if let Some(flag) = settings_bool_from_value(&value) {
+                    settings.dock_icon_visible = flag;
+                }
+            }
+            "tray_icon_visible" => {
+                if let Some(flag) = settings_bool_from_value(&value) {
+                    settings.tray_icon_visible = flag;
+                }
+            }
             "mcp_listen_address" => {
                 if !value.trim().is_empty() {
                     settings.mcp_listen_address = value;
@@ -608,6 +624,7 @@ pub(crate) async fn set_settings_in_pool(
     settings: &Settings,
 ) -> Result<Settings, CommandError> {
     let zoom = clamp_zoom(settings.zoom);
+    let tray_icon_visible = settings.tray_icon_visible || !settings.dock_icon_visible;
     let values = [
         ("theme", settings.theme.as_value().to_string()),
         ("diff_layout", settings.diff_layout.as_value().to_string()),
@@ -648,6 +665,14 @@ pub(crate) async fn set_settings_in_pool(
             "notifications_enabled",
             settings_bool_value(settings.notifications_enabled).to_string(),
         ),
+        (
+            "dock_icon_visible",
+            settings_bool_value(settings.dock_icon_visible).to_string(),
+        ),
+        (
+            "tray_icon_visible",
+            settings_bool_value(tray_icon_visible).to_string(),
+        ),
         ("mcp_listen_address", settings.mcp_listen_address.clone()),
         ("mcp_port", settings.mcp_port.to_string()),
         // activity_seen_id is intentionally absent: the bulk save's payload
@@ -669,6 +694,7 @@ pub(crate) async fn set_settings_in_pool(
     transaction.commit().await?;
     let mut persisted = settings.clone();
     persisted.zoom = zoom;
+    persisted.tray_icon_visible = tray_icon_visible;
     Ok(persisted)
 }
 
@@ -1085,6 +1111,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn hiding_both_app_icons_keeps_the_menu_bar_icon() {
+        let pool = test_pool().await;
+        let settings = Settings {
+            dock_icon_visible: false,
+            tray_icon_visible: false,
+            ..Settings::default()
+        };
+        let persisted = set_settings_in_pool(&pool, &settings).await.unwrap();
+        assert!(persisted.tray_icon_visible);
+        assert!(get_settings_in_pool(&pool).await.unwrap().tray_icon_visible);
+    }
+
+    #[tokio::test]
     async fn pinning_unknown_repo_returns_persistence_error() {
         let pool = test_pool().await;
         let error = set_repo_pinned_in_pool(&pool, "/missing", true).await.unwrap_err();
@@ -1119,6 +1158,8 @@ mod tests {
             zoom: 1.25,
             mcp_enabled: false,
             notifications_enabled: false,
+            dock_icon_visible: false,
+            tray_icon_visible: true,
             mcp_listen_address: "0.0.0.0".into(),
             mcp_port: 9899,
             ..Settings::default()

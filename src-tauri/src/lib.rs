@@ -306,6 +306,10 @@ pub fn run() {
             if let Err(error) = build_tray(app) {
                 log::warn!("tray unavailable, the app keeps running without it: {error}");
             }
+            let pool = app.state::<AppState>().pool.clone();
+            if let Ok(settings) = tauri::async_runtime::block_on(store::get_settings_in_pool(&pool)) {
+                apply_app_icons(app.handle(), &settings);
+            }
             log::info!("worktreeview {} started", app.package_info().version);
             Ok(())
         })
@@ -440,6 +444,20 @@ fn set_window_alpha(ns_window: Option<*mut std::ffi::c_void>, alpha: f64) {
     // caller runs on the main thread.
     let ns_window = unsafe { &*ptr.cast::<objc2_app_kit::NSWindow>() };
     ns_window.setAlphaValue(alpha);
+}
+
+// Without a tray (failed to build) the Dock icon stays, whatever the setting.
+pub(crate) fn apply_app_icons(app: &tauri::AppHandle, settings: &store::Settings) {
+    #[cfg(target_os = "macos")]
+    {
+        let tray = app.tray_by_id("main");
+        if let Some(tray) = &tray {
+            let _ = tray.set_visible(settings.tray_icon_visible);
+        }
+        let _ = app.set_dock_visibility(settings.dock_icon_visible || tray.is_none());
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (app, settings);
 }
 
 // Reveal and raise the main window; shared by the tray click, the tray

@@ -504,11 +504,18 @@ endpoint owner. To keep agents reached after a reboot without anyone
 opening the app, turn on **Start at login** in Settings > Agent API; it
 defaults to off and only writes the ordinary OS startup entry.
 
+On macOS, **Settings > General > App icons** hides the Dock icon or the
+menu bar icon. One of them always stays on, so a closed window can be
+brought back.
+
+![App icons settings with the Dock icon off](images/guide-app-icons.webp)
+
 ## Tune the app
 
 Settings has four pages. **General** covers appearance (theme,
 interface zoom), diff behavior (layout, highlighting, whitespace,
-line wrap), and notifications (the arrival cue and desktop toasts).
+line wrap), the Dock and menu bar icons on macOS, and notifications
+(the arrival cue and desktop toasts).
 **Servers** connects the app to WorktreeView servers and manages their
 members and agent tokens (see [Work against a server](#work-against-a-server)).
 **Agent API** controls the local endpoint your coding agents

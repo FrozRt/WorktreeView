@@ -594,10 +594,13 @@ pub(crate) async fn get_settings(
 
 #[tauri::command]
 pub(crate) async fn set_settings(
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     settings: Settings,
 ) -> Result<Settings, CommandError> {
-    set_settings_in_pool(&state.pool, &settings).await
+    let persisted = set_settings_in_pool(&state.pool, &settings).await?;
+    crate::apply_app_icons(&app, &persisted);
+    Ok(persisted)
 }
 
 // The server-connection commands are purely local store operations: the
