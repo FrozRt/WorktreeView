@@ -202,7 +202,9 @@ pub(crate) fn primary_branch_preferring<'a>(
 }
 
 pub(crate) fn primary_branch(branches: &[String]) -> Option<&str> {
-    if branches.iter().any(|branch| branch == "refs/heads/main") {
+    if branches.iter().any(|branch| branch == "refs/heads/develop") {
+        Some("refs/heads/develop")
+    } else if branches.iter().any(|branch| branch == "refs/heads/main") {
         Some("refs/heads/main")
     } else if branches.iter().any(|branch| branch == "refs/heads/master") {
         Some("refs/heads/master")
@@ -333,15 +335,13 @@ mod tests {
 
     #[test]
     fn stored_choice_wins_only_while_the_branch_exists() {
-        let heads: Vec<String> = vec!["refs/heads/main".into(), "refs/heads/develop".into()];
+        let heads: Vec<String> = vec!["refs/heads/develop".into(), "refs/heads/release/4.1".into()];
         let remotes: Vec<String> = vec!["refs/remotes/origin/develop".into()];
         let pick = |preferred| primary_branch_preferring(&heads, &remotes, preferred);
-        assert_eq!(pick(Some("refs/heads/develop")), Some("refs/heads/develop"));
+        assert_eq!(pick(Some("refs/heads/release/4.1")), Some("refs/heads/release/4.1"));
         assert_eq!(pick(Some("refs/remotes/origin/develop")), Some("refs/remotes/origin/develop"));
-        assert_eq!(pick(Some("refs/remotes/origin/gone")), Some("refs/heads/main"));
-        assert_eq!(pick(None), Some("refs/heads/main"));
-        let gitflow: Vec<String> = vec!["refs/heads/develop".into()];
-        assert_eq!(primary_branch_preferring(&gitflow, &[], None), None);
+        assert_eq!(pick(Some("refs/remotes/origin/gone")), Some("refs/heads/develop"));
+        assert_eq!(pick(None), Some("refs/heads/develop"));
     }
 
     #[test]
@@ -354,7 +354,11 @@ mod tests {
             primary_branch(&["refs/heads/master".into()]),
             Some("refs/heads/master")
         );
-        assert_eq!(primary_branch(&["refs/heads/develop".into()]), None);
+        assert_eq!(
+            primary_branch(&["refs/heads/main".into(), "refs/heads/develop".into()]),
+            Some("refs/heads/develop")
+        );
+        assert_eq!(primary_branch(&["refs/heads/feature/x".into()]), None);
         assert_eq!(
             primary_branch(&["refs/tags/main".into(), "refs/heads/master".into()]),
             Some("refs/heads/master")

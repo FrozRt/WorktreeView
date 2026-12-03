@@ -206,9 +206,9 @@ fn remote_default_ref<'a>(
     }
     let candidates = [
         format!("refs/remotes/{remote}/HEAD"),
+        format!("refs/remotes/{remote}/develop"),
         format!("refs/remotes/{remote}/main"),
         format!("refs/remotes/{remote}/master"),
-        format!("refs/remotes/{remote}/develop"),
     ];
     candidates.iter().find_map(|candidate| {
         remotes
