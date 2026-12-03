@@ -38,6 +38,7 @@
   --scrollbar-thumb: oklch(0.82 0.008 264);
   --scrollbar-thumb-hover: oklch(0.72 0.01 264);
   --diff-addition-background: oklch(0.72 0.17 152 / 0.34);
+  --diff-new-file-background: oklch(0.85 0.08 152 / 0.32);
   --diff-deletion-background: oklch(0.7 0.18 22 / 0.34);
   --diff-addition-foreground: oklch(0.45 0.13 152);
   --diff-deletion-foreground: oklch(0.48 0.16 22);
@@ -75,6 +76,7 @@
   --scrollbar-thumb: oklch(0.34 0.019 264);
   --scrollbar-thumb-hover: oklch(0.42 0.02 264);
   --diff-addition-background: oklch(0.34 0.07 152 / .3);
+  --diff-new-file-background: oklch(0.45 0.06 152 / .24);
   --diff-deletion-background: oklch(0.34 0.08 22 / .3);
   --diff-addition-foreground: oklch(0.82 0.09 152);
   --diff-deletion-foreground: oklch(0.8 0.09 22);
@@ -115,6 +117,7 @@
   --scrollbar-thumb: oklch(0.34 0.019 264);
   --scrollbar-thumb-hover: oklch(0.42 0.02 264);
   --diff-addition-background: oklch(0.34 0.07 152 / .18);
+    --diff-new-file-background: oklch(0.45 0.06 152 / .16);
     --diff-deletion-background: oklch(0.34 0.08 22 / .18);
     --diff-addition-foreground: oklch(0.82 0.09 152);
     --diff-deletion-foreground: oklch(0.8 0.09 22);
@@ -2410,8 +2413,8 @@ button:disabled {
 .patch-view-toggle { display: flex; height: 22px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .patch-view-toggle button { padding: 0 8px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 10px; }
 .patch-view-toggle button.active { background: var(--primary-soft); color: var(--foreground); }
-.file-view.hunk-list .diff-line { grid-template-columns: 42px max-content; }
-.file-view.hunk-list.wrap-lines .diff-line { grid-template-columns: 42px minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-view.hunk-list .diff-line, .new-file.hunk-list .diff-line { grid-template-columns: 42px max-content; }
+.file-view.hunk-list.wrap-lines .diff-line, .new-file.hunk-list.wrap-lines .diff-line { grid-template-columns: 42px minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff-line { display: grid; grid-template-columns: 42px 42px max-content; min-height: 20px; padding-right: 12px; white-space: pre; -webkit-tab-size: 4; tab-size: 4; }
 .diff-line code { color: var(--foreground); }
 .line-number { padding-right: 9px; color: var(--line-number); text-align: right; user-select: none; }
@@ -2428,6 +2431,12 @@ button:disabled {
 .diff-line.deletion code .shiki-token { color: color-mix(in oklch, var(--shiki-light) 70%, var(--diff-deletion-foreground)); }
 [data-theme="dark"] .diff-line.addition code .shiki-token { color: color-mix(in oklch, var(--shiki-dark) 70%, var(--diff-addition-foreground)); }
 [data-theme="dark"] .diff-line.deletion code .shiki-token { color: color-mix(in oklch, var(--shiki-dark) 70%, var(--diff-deletion-foreground)); }
+/* In a new file every line is an addition, so there is no change to signal:
+   a pale tint marks the file as new and tokens keep their own colors. */
+.hunk-list.new-file .diff-line.addition { background: var(--diff-new-file-background); }
+.hunk-list.new-file .diff-line.addition code { color: var(--foreground); }
+.hunk-list.new-file .diff-line.addition code .shiki-token { color: var(--shiki-light); }
+[data-theme="dark"] .hunk-list.new-file .diff-line.addition code .shiki-token { color: var(--shiki-dark); }
 .diff-line code .shiki-token.italic { font-style: italic; }
 .diff-line code .shiki-token.bold { font-weight: 600; }
 .diff-line code .shiki-token.underline { text-decoration: underline; }
